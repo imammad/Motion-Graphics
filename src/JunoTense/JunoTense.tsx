@@ -4,6 +4,8 @@
  * which recedes (smaller, blurred). The roles become one diagonal chain, Juno mark -> small Junior -> large
  * Senior low on the right (the dominant element); when Junior empties, the line runs straight through to
  * Senior, whose ring fills and turns red. A slow camera push tightens the frame throughout.
+ * Texture (tense -> gritty grain, one family, two layers): a large scuffed mottle on the background only, and
+ * fine animated film grain over the frame, quieter in the centre so labels and the focal point stay clean.
  * Same timing and size as the original (1080x1920, 60 fps, 518 frames). No elements added vs the lean cut.
  */
 import { loadFont } from "@remotion/fonts";
@@ -183,6 +185,8 @@ export const JunoTense: React.FC = () => {
     <AbsoluteFill style={{ background: "rgb(30,30,30)", overflow: "hidden" }}>
       <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: "560px 980px" }}>
         <Img src={staticFile("juno/plate.png")} style={{ position: "absolute", width: 1080, height: 1920 }} />
+        {/* texture 1 (large): scuffed mottle, background only, streaked along the diagonal */}
+        <Img src={staticFile("juno/tex/mottle.png")} style={{ position: "absolute", width: 1080, height: 1920, mixBlendMode: "overlay", opacity: 0.4 }} />
 
         {/* background layer: Documents */}
         {docs.opacity > 0.001 ? (
@@ -235,6 +239,19 @@ export const JunoTense: React.FC = () => {
         </div>
         <div style={{ position: "absolute", right: 1080 - (SEN.x - SEN.r - 44), top: SEN.y - 34, fontFamily: SANS, fontWeight: 700, fontSize: 58, letterSpacing: -0.5, color: `rgba(236,238,237,${sIn})` }}>Senior</div>
       </AbsoluteFill>
+      {/* texture 2 (fine): gritty film grain over the frame, quieter in the centre where the focal elements sit */}
+      <Img
+        src={staticFile(`juno/tex/grain${Math.floor(f / 2) % 8}.png`)}
+        style={{
+          position: "absolute",
+          width: 1080,
+          height: 1920,
+          mixBlendMode: "overlay",
+          opacity: 0.16,
+          maskImage: "radial-gradient(ellipse 62% 42% at 52% 50%, rgba(0,0,0,0.35), rgba(0,0,0,1) 100%)",
+          WebkitMaskImage: "radial-gradient(ellipse 62% 42% at 52% 50%, rgba(0,0,0,0.35), rgba(0,0,0,1) 100%)",
+        }}
+      />
     </AbsoluteFill>
   );
 };
