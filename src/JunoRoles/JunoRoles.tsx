@@ -72,6 +72,8 @@ export const JunoRoles: React.FC = () => {
   const t = (f + 193) / 60; // original video seconds
 
   const lines = p(t, 3.25, 3.75, IO);
+  // centre the whole group (hub top 888 .. card bottom 1356) on the frame: everything glides up 162 px
+  const lift = 162 * p(t, 3.22, 3.85, IO);
   const jIn = p(t, 3.45, 4.0);
   const sIn = p(t, 3.6, 4.15);
   const chipsIn = (i: number) => p(t, 3.9 + i * 0.07, 4.25 + i * 0.07);
@@ -122,7 +124,9 @@ export const JunoRoles: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ background: "rgb(30,30,30)" }}>
-      <Img src={staticFile("juno/bg.png")} style={{ position: "absolute", width: 1080, height: 1920 }} />
+      <Img src={staticFile("juno/plate.png")} style={{ position: "absolute", width: 1080, height: 1920 }} />
+      <AbsoluteFill style={{ transform: `translateY(${-lift}px)` }}>
+      <Img src={staticFile("juno/hub.png")} style={{ position: "absolute", left: 400, top: 820, width: 280, height: 280 }} />
 
       {/* connectors: hub -> junction -> both cards */}
       <svg style={{ position: "absolute", left: 0, top: 0 }} width={1080} height={1920}>
@@ -176,6 +180,7 @@ export const JunoRoles: React.FC = () => {
         const tint = m < 1 ? mix([28, 228, 154], [254, 128, 128], over * m) : seniorCol;
         return <Chip key={`j${i}`} x={x0 + (x1 - x0) * m} y={y} q={Math.min(jIn, chipsIn(i))} tint={tint} scale={1 + 0.12 * Math.sin(Math.PI * m)} />;
       })}
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
