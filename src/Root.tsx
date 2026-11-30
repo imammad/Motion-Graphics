@@ -5,6 +5,7 @@ import { PickupPointMap } from "./PickupPointMap/PickupPointMap";
 import { SmartFiltering } from "./SmartFiltering/SmartFiltering";
 import { JunoRoles } from "./JunoRoles/JunoRoles";
 import { JunoLean } from "./JunoLean/JunoLean";
+import { JunoTense } from "./JunoTense/JunoTense";
 import * as HB from "./HubBoxCollection/theme";
 import { AnswersScene } from "./FieldMarketing/AnswersScene";
 import { AskScene } from "./FieldMarketing/AskScene";
@@ -31,6 +32,14 @@ const scenes = [
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id="JunoTense"
+        component={JunoTense}
+        durationInFrames={518}
+        fps={60}
+        width={1080}
+        height={1920}
+      />
       <Composition
         id="JunoLean"
         component={JunoLean}
