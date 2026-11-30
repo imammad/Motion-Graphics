@@ -3,6 +3,7 @@ import { CollectionVideo } from "./HubBoxCollection/CollectionVideo";
 import { ObsessivelyDesigned } from "./ObsessivelyDesigned/ObsessivelyDesigned";
 import { PickupPointMap } from "./PickupPointMap/PickupPointMap";
 import { SmartFiltering } from "./SmartFiltering/SmartFiltering";
+import { JunoRoles } from "./JunoRoles/JunoRoles";
 import * as HB from "./HubBoxCollection/theme";
 import { AnswersScene } from "./FieldMarketing/AnswersScene";
 import { AskScene } from "./FieldMarketing/AskScene";
@@ -29,6 +30,14 @@ const scenes = [
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id="JunoRoles"
+        component={JunoRoles}
+        durationInFrames={325}
+        fps={60}
+        width={1080}
+        height={1920}
+      />
       <Composition
         id="SmartFiltering"
         component={SmartFiltering}
