@@ -20,7 +20,7 @@ const SW = 600; // screen width
 const BAR = 52; // status bar height
 const SH = 1300; // screen height
 const IMG_H = (h: number) => (h * SW) / 900;
-const SHEET_Y = (165 / 862) * SW * (2088 / 2088); // top of the filter sheet in the filters screenshots
+const SHEET_Y = (177 / 900) * SW; // top of the white filter sheet in the filters screenshots
 const IO = Easing.bezier(0.65, 0, 0.35, 1);
 const OUT = Easing.bezier(0.16, 1, 0.3, 1);
 const IN = Easing.bezier(0.55, 0, 0.75, 0.2);
@@ -60,6 +60,9 @@ const Screen: React.FC<{ t: number; fps: number; f: number }> = ({ t, fps, f }) 
   return (
     <div style={{ position: "absolute", inset: 0, background: "#fff", overflow: "hidden" }}>
       <StatusBar />
+      {up > 0.001 ? (
+        <div style={{ position: "absolute", inset: 0, zIndex: 6, pointerEvents: "none", background: `rgba(0,0,0,${0.32 * Math.min(1, up)})`, clipPath: `inset(0 0 ${SH - BAR - sheetTop}px 0)` }} />
+      ) : null}
       <div style={{ position: "absolute", left: 0, top: BAR, width: SW, height: SH - BAR, overflow: "hidden" }}>
         {/* map and list slide together like a native push */}
         {slide < 1 ? <Shot name="map" h={2000} style={{ transform: `translateX(${-slide * SW * 0.3}px)`, filter: `brightness(${1 - 0.08 * slide})` }} /> : null}
@@ -68,9 +71,6 @@ const Screen: React.FC<{ t: number; fps: number; f: number }> = ({ t, fps, f }) 
         ) : null}
         {t >= 2.55 ? <Shot name="results" h={2000} /> : null}
         {/* dim under the sheet */}
-        {up > 0.001 ? (
-          <div style={{ position: "absolute", inset: 0, background: `rgba(0,0,0,${0.32 * Math.min(1, up)})` }} />
-        ) : null}
         {up > 0.001 ? (
           <div style={{ position: "absolute", left: 0, top: sheetTop, width: SW, height: SH, overflow: "hidden", borderRadius: "18px 18px 0 0", boxShadow: "0 -10px 40px rgba(0,0,0,0.18)" }}>
             <Shot name="filters0" h={2088} style={{ top: -SHEET_Y }} />
@@ -111,7 +111,7 @@ const Phone: React.FC<{ t: number; f: number; fps: number }> = ({ t, f, fps }) =
             width: 7,
             height: b.h,
             borderRadius: 4,
-            background: "linear-gradient(90deg, #4a4658, #8d8a9b 50%, #3b3848)",
+            background: "linear-gradient(90deg, #9e1546, #ff7aa3 50%, #8a1240)",
           }}
         />
       ))}
@@ -121,8 +121,8 @@ const Phone: React.FC<{ t: number; f: number; fps: number }> = ({ t, f, fps }) =
           position: "absolute",
           inset: 0,
           borderRadius: R + B,
-          background: "linear-gradient(145deg, #9a97a8 0%, #4b4858 18%, #2b2936 50%, #55526a 82%, #a7a4b6 100%)",
-          boxShadow: "0 60px 120px rgba(5,3,15,0.65), 0 18px 40px rgba(5,3,15,0.45)",
+          background: "linear-gradient(145deg, #ff8fb2 0%, #ef296a 20%, #b8174f 50%, #ef296a 80%, #ffa0be 100%)",
+          boxShadow: "0 60px 120px rgba(5,3,15,0.65), 0 18px 40px rgba(5,3,15,0.45), 0 0 60px rgba(239,41,106,0.25)",
         }}
       />
       <div style={{ position: "absolute", inset: 4, borderRadius: R + B - 4, background: "#050507" }} />
