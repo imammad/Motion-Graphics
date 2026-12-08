@@ -8,6 +8,7 @@ import { JunoLean } from "./JunoLean/JunoLean";
 import { JunoTense } from "./JunoTense/JunoTense";
 import { HubBoxPhone } from "./HubBoxPhone/HubBoxPhone";
 import { HubBoxConfirm } from "./HubBoxConfirm/HubBoxConfirm";
+import { HubBoxConfirm05 } from "./HubBoxConfirm/HubBoxConfirm05";
 import * as HB from "./HubBoxCollection/theme";
 import { AnswersScene } from "./FieldMarketing/AnswersScene";
 import { AskScene } from "./FieldMarketing/AskScene";
@@ -34,6 +35,14 @@ const scenes = [
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id="HubBoxConfirm05"
+        component={HubBoxConfirm05}
+        durationInFrames={330}
+        fps={60}
+        width={1080}
+        height={1920}
+      />
       <Composition
         id="HubBoxConfirm"
         component={HubBoxConfirm}

@@ -7,7 +7,7 @@
  *   4.10  the top match (Martin's) gets a pink ring + "Best match" tag
  *   4.95  finger travels to Confirm, presses at 5.45: press, ripple, button turns pink "Confirmed"
  *   6.00  page pushes to checkout: "Your Pickup Point" card rings pink with a check
- *   6.22 / 7.36  "Less drop-off" / "More completed orders" pills
+ *   6.22 / 7.36  "Less drop-off" / "More completed orders" chips float over the phone edges
  * 1080x1920, 60 fps, 528 frames.
  */
 import { loadFont } from "@remotion/fonts";
@@ -17,18 +17,18 @@ import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentF
 
 loadFont({ family: "Satoshi", url: staticFile("fonts/Satoshi-Bold.woff2"), weight: "700" });
 
-const PINK = "#EF296A";
-const SW = 600;
-const BAR = 52;
-const SH = 1300;
+export const PINK = "#EF296A";
+export const SW = 600;
+export const BAR = 52;
+export const SH = 1300;
 const K = SW / 900; // hbux image scale
 const SHEET_Y = 177 * K;
-const IO = Easing.bezier(0.65, 0, 0.35, 1);
-const OUT = Easing.bezier(0.16, 1, 0.3, 1);
-const IN = Easing.bezier(0.55, 0, 0.75, 0.2);
-const p = (t: number, a: number, b: number, e = IO) =>
+export const IO = Easing.bezier(0.65, 0, 0.35, 1);
+export const OUT = Easing.bezier(0.16, 1, 0.3, 1);
+export const IN = Easing.bezier(0.55, 0, 0.75, 0.2);
+export const p = (t: number, a: number, b: number, e = IO) =>
   interpolate(t, [a, b], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: e });
-const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
 const Shot: React.FC<{ name: string; h: number; style?: React.CSSProperties }> = ({ name, h, style }) => (
   <Img src={staticFile(`hbux/${name}.png`)} style={{ position: "absolute", left: 0, top: 0, width: SW, height: h * K, ...style }} />
@@ -57,14 +57,14 @@ const SECTIONS: [number, number, number][] = [
   [3.1, 1712, 1850], // type
 ];
 
-const Check: React.FC<{ size: number }> = ({ size }) => (
+export const Check: React.FC<{ size: number }> = ({ size }) => (
   <svg width={size} height={size} viewBox="0 0 24 24">
     <path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
 // touch point: soft white disc that presses down
-const Finger: React.FC<{ x: number; y: number; press: number; op: number }> = ({ x, y, press, op }) => (
+export const Finger: React.FC<{ x: number; y: number; press: number; op: number }> = ({ x, y, press, op }) => (
   <div
     style={{
       position: "absolute",
@@ -83,7 +83,7 @@ const Finger: React.FC<{ x: number; y: number; press: number; op: number }> = ({
   />
 );
 
-const Ripple: React.FC<{ x: number; y: number; k: number }> = ({ x, y, k }) =>
+export const Ripple: React.FC<{ x: number; y: number; k: number }> = ({ x, y, k }) =>
   k > 0 && k < 1 ? (
     <div
       style={{
@@ -309,7 +309,15 @@ const Screen: React.FC<{ t: number; f: number; fps: number }> = ({ t, f, fps }) 
   );
 };
 
-const Phone: React.FC<{ t: number; f: number; fps: number }> = ({ t, f, fps }) => {
+export const Bg: React.FC = () => (
+  <>
+      <AbsoluteFill style={{ background: "#0a0916" }} />
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse 75% 38% at 8% 38%, rgba(30,26,110,0.85), rgba(20,18,70,0.35) 50%, rgba(10,9,22,0) 80%)" }} />
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse 55% 30% at 95% 68%, rgba(95,16,45,0.75), rgba(60,10,35,0.3) 50%, rgba(10,9,22,0) 80%)" }} />
+  </>
+);
+
+export const Phone: React.FC<{ t: number; children: React.ReactNode }> = ({ t, children }) => {
   const R = 86;
   const B = 18;
   return (
@@ -333,7 +341,7 @@ const Phone: React.FC<{ t: number; f: number; fps: number }> = ({ t, f, fps }) =
       />
       <div style={{ position: "absolute", inset: 4, borderRadius: R + B - 4, background: "#050507" }} />
       <div style={{ position: "absolute", left: B, top: B, width: SW, height: SH, borderRadius: R, overflow: "hidden" }}>
-        <Screen t={t} f={f} fps={fps} />
+        {children}
         <div style={{ position: "absolute", inset: 0, background: `linear-gradient(${115 + t * 4}deg, rgba(255,255,255,0) 35%, rgba(255,255,255,0.06) 45%, rgba(255,255,255,0) 58%)` }} />
       </div>
       <div style={{ position: "absolute", left: B + SW / 2 - 64, top: B + 12, width: 128, height: 36, borderRadius: 18, background: "#000" }} />
@@ -341,28 +349,37 @@ const Phone: React.FC<{ t: number; f: number; fps: number }> = ({ t, f, fps }) =
   );
 };
 
-const Pill: React.FC<{ t: number; at: number; label: string; icon: "down" | "up" }> = ({ t, at, label, icon }) => {
-  const k = p(t, at, at + 0.5, OUT);
+// floating callout chip that overlaps the phone edge
+export const Chip: React.FC<{ t: number; f: number; fps: number; at: number; label: string; icon: "down" | "up"; x: number; y: number; from: 1 | -1 }> = ({ t, f, fps, at, label, icon, x, y, from }) => {
+  const k = spring({ frame: f - at * fps, fps, config: { damping: 20, stiffness: 110, mass: 0.9 } });
+  const fade = p(t, at, at + 0.35, OUT);
+  const float = Math.sin((t - at) * 1.7 + (from > 0 ? 1 : 0)) * 6 * fade;
   return (
     <div
       style={{
+        position: "absolute",
+        left: x,
+        top: y,
         display: "flex",
         alignItems: "center",
         gap: 14,
-        padding: "16px 28px 16px 16px",
+        padding: "14px 28px 14px 14px",
         borderRadius: 40,
-        background: "rgba(255,255,255,0.08)",
-        border: "1.5px solid rgba(255,255,255,0.16)",
-        opacity: k,
-        transform: `translateY(${(1 - k) * 30}px)`,
-        filter: k < 1 ? `blur(${(1 - k) * 8}px)` : undefined,
+        background: "rgba(26,22,54,0.92)",
+        border: "1.5px solid rgba(239,41,106,0.55)",
+        boxShadow: "0 18px 40px rgba(5,3,15,0.55), 0 0 30px rgba(239,41,106,0.25)",
+        opacity: fade,
+        transform: `translate(${(1 - k) * 70 * from}px, ${float}px) scale(${0.85 + 0.15 * k})`,
+        transformOrigin: from > 0 ? "right center" : "left center",
+        filter: fade < 1 ? `blur(${(1 - fade) * 8}px)` : undefined,
         fontFamily: "Satoshi, sans-serif",
         fontWeight: 700,
-        fontSize: 34,
+        fontSize: 36,
         color: "#fff",
+        whiteSpace: "nowrap",
       }}
     >
-      <div style={{ width: 46, height: 46, borderRadius: 23, background: PINK, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ width: 48, height: 48, borderRadius: 24, background: PINK, display: "flex", alignItems: "center", justifyContent: "center" }}>
         <svg width="26" height="26" viewBox="0 0 24 24">
           <path d={icon === "down" ? "M12 5v14M6 13l6 6 6-6" : "M12 19V5M6 11l6-6 6 6"} fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -391,35 +408,33 @@ const Scene: React.FC = () => {
 
   const title = p(t, 0.05, 0.6, OUT);
   const sub = p(t, 4.05, 4.6, OUT);
-  const pills = p(t, 6.0, 6.4);
 
   return (
-    <AbsoluteFill style={{ background: "#120f24", overflow: "hidden" }}>
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse 70% 45% at 50% 55%, rgba(239,41,106,0.26), rgba(239,41,106,0) 70%), linear-gradient(180deg, #0f0b19 0%, #15122a 55%, #1a1636 100%)" }} />
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse 45% 25% at 30% 30%, rgba(98,62,214,0.25), rgba(0,0,0,0) 70%)" }} />
+    <AbsoluteFill style={{ background: "#0a0916", overflow: "hidden" }}>
+      <Bg />
       {/* titles */}
-      <div style={{ position: "absolute", top: 150, width: "100%", textAlign: "center", fontFamily: "Satoshi, sans-serif", fontWeight: 700, color: "#fff" }}>
+      <div style={{ position: "absolute", top: 105, width: "100%", textAlign: "center", lineHeight: 1.1, fontFamily: "Satoshi, sans-serif", fontWeight: 700, color: "#fff" }}>
         <div style={{ fontSize: 76, letterSpacing: -1, opacity: title, transform: `translateY(${(1 - title) * 24}px)`, filter: title < 1 ? `blur(${(1 - title) * 10}px)` : undefined }}>Smart filtering</div>
-        <div style={{ fontSize: 36, marginTop: 10, color: "rgba(255,255,255,0.72)", opacity: sub, transform: `translateY(${(1 - sub) * 16}px)` }}>
+        <div style={{ fontSize: 36, marginTop: 2, color: "rgba(255,255,255,0.72)", opacity: sub, transform: `translateY(${(1 - sub) * 16}px)` }}>
           The right pickup point, <span style={{ color: PINK }}>first</span>
         </div>
       </div>
       <AbsoluteFill style={{ perspective: 2600, alignItems: "center", justifyContent: "center" }}>
         <div
           style={{
-            transform: `translateX(${-115 * zk}px) translateY(${y + 40 - 30 * pills}px) scale(${scale}) rotateX(${rx}deg) rotateY(${ry}deg)`,
+            transform: `translateX(${-115 * zk}px) translateY(${y + 40}px) scale(${scale}) rotateX(${rx}deg) rotateY(${ry}deg)`,
             transformStyle: "preserve-3d",
             opacity: op,
             filter: blur > 0.05 ? `blur(${blur}px)` : undefined,
           }}
         >
-          <Phone t={t} f={f} fps={fps} />
+          <Phone t={t}>
+            <Screen t={t} f={f} fps={fps} />
+          </Phone>
         </div>
       </AbsoluteFill>
-      <div style={{ position: "absolute", bottom: 120, width: "100%", display: "flex", justifyContent: "center", gap: 22 }}>
-        <Pill t={t} at={6.15} label="Less drop-off" icon="down" />
-        <Pill t={t} at={7.3} label="More completed orders" icon="up" />
-      </div>
+      <Chip t={t} f={f} fps={fps} at={6.15} label="Less drop-off" icon="down" x={150} y={612} from={-1} />
+      <Chip t={t} f={f} fps={fps} at={7.3} label="More completed orders" icon="up" x={505} y={1052} from={1} />
     </AbsoluteFill>
   );
 };
