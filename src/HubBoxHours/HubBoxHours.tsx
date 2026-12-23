@@ -1,8 +1,8 @@
 /**
  * "Smart filtering", hours version. The HubBox Filters sheet is live vector UI in a 900-unit wide screen.
- *   0.0 phone (no titles: space below is for captions) · 2.5 Staffed · 3.4 Custom on, days + times open in place
- *   4.7 Mo · 5.3 Thu, 12 -> 8 results · 6.3 tap "See 8 results" · hold
- * 1080x1920, 60 fps, 502 frames.
+ *   0.0 phone (no titles: space below is for captions) · taps follow the VO: 0.98 distance · 1.85 custom hours
+ *   2.55 carrier · 3.25 type · 4.4 Mo · 5.0 Thu · 5.4 12 -> 8 results · 8.05 "See 8 results"
+ * 1080x1920, 60 fps, 530 frames.
  */
 import { loadFont } from "@remotion/fonts";
 import React from "react";
@@ -21,11 +21,14 @@ const p = (t: number, a: number, b: number, e = IO) =>
   interpolate(t, [a, b], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: e });
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
-const T = { staffed: 2.5, custom: 3.4, mo: 4.7, thu: 5.3, see: 6.3 };
+// VO: distance 0.95 · hours 1.85 · carrier 2.53 · collection type 3.2 · right pickup point 4.15 · first 5.5 · orders 8.1
+const T = { dist: 0.98, custom: 1.85, rm: 2.55, staffed: 3.25, mo: 4.4, thu: 5.0, count: 5.4, see: 8.05 };
 const OPEN = 235; // extra height of the custom-hours block
 const TAPS = [
-  { t: T.staffed, x: 723, y: 524 },
+  { t: T.dist, x: 196, y: 778 },
   { t: T.custom, x: 815, y: 1208 },
+  { t: T.rm, x: 608, y: 1407 + OPEN },
+  { t: T.staffed, x: 723, y: 524 },
   { t: T.mo, x: 95, y: 1300 },
   { t: T.thu, x: 450, y: 1300 },
   { t: T.see, x: 450, y: 1792 },
@@ -63,11 +66,12 @@ const Pic: React.FC<{ n: string; x: number; y: number; h: number }> = ({ n, x, y
 const Screen: React.FC<{ t: number }> = ({ t }) => {
   const staffed = p(t, T.staffed, T.staffed + 0.28);
   const on = p(t, T.custom, T.custom + 0.3);
-  const open = p(t, T.custom + 0.1, T.custom + 0.75);
-  const rows = p(t, T.custom + 0.35, T.custom + 0.85);
+  const open = p(t, T.custom + 0.05, T.custom + 0.6);
+  const rows = p(t, T.custom + 0.25, T.custom + 0.7);
+  const rm = p(t, T.rm, T.rm + 0.25);
   const mo = p(t, T.mo, T.mo + 0.25);
   const thu = p(t, T.thu, T.thu + 0.25);
-  const eight = p(t, T.thu + 0.15, T.thu + 0.5);
+  const eight = p(t, T.count, T.count + 0.35);
   const press = Math.sin(Math.PI * p(t, T.see - 0.08, T.see + 0.3, Easing.linear));
   const e = open * OPEN;
   const presets = 1 - 0.62 * on;
@@ -139,7 +143,7 @@ const Screen: React.FC<{ t: number }> = ({ t }) => {
         <Txt x={40} y={1318} s={35} w={650}>Courier</Txt><Chev y={1318} />
         <Box x={40} y={1358} w={190} h={98} r={49} bg="#F9FBFD" /><Pic n="dpd" x={68} y={1407} h={66} /><Txt x={136} y={1407} s={30}>DPD</Txt>
         <Box x={248} y={1358} w={186} h={98} r={49} bg="#F9FBFD" /><Pic n="ups" x={276} y={1407} h={66} /><Txt x={342} y={1407} s={30}>UPS</Txt>
-        <Box x={452} y={1358} w={312} h={98} r={49} bg="#F9FBFD" /><Pic n="rm" x={480} y={1407} h={66} /><Txt x={590} y={1407} s={30}>Royal Mail</Txt>
+        <Box x={452} y={1358} w={312} h={98} r={49} bg="#F9FBFD" /><Sel x={452} y={1358} w={312} h={98} r={49} k={rm} /><Pic n="rm" x={480} y={1407} h={66} /><Txt x={590} y={1407} s={30}>Royal Mail</Txt>
         <Line y={1496} />
         <Txt x={40} y={1556} s={35} w={650} c="#63666C">Location Type</Txt>
       </div>
@@ -157,13 +161,13 @@ const Screen: React.FC<{ t: number }> = ({ t }) => {
 };
 
 const Touch: React.FC<{ t: number }> = ({ t }) => {
-  let x = TAPS[0].x, y = TAPS[0].y + 160 * (1 - p(t, T.staffed - 0.6, T.staffed - 0.1));
+  let x = TAPS[0].x, y = TAPS[0].y + 160 * (1 - p(t, T.dist - 0.6, T.dist - 0.08));
   for (let i = 1; i < TAPS.length; i++) {
     const gap = TAPS[i].t - TAPS[i - 1].t;
     const k = p(t, TAPS[i].t - Math.min(0.62, gap - 0.12), TAPS[i].t - 0.06);
     x = mix(x, TAPS[i].x, k); y = mix(y, TAPS[i].y, k);
   }
-  const o = p(t, T.staffed - 0.6, T.staffed - 0.3) * (1 - p(t, T.see + 0.3, T.see + 0.65));
+  const o = p(t, T.dist - 0.55, T.dist - 0.3) * (1 - p(t, T.thu + 0.3, T.thu + 0.6)) + p(t, T.see - 0.7, T.see - 0.4) * (1 - p(t, T.see + 0.2, T.see + 0.45));
   const down = Math.max(...TAPS.map((a) => p(t, a.t - 0.12, a.t, OUT) * (1 - p(t, a.t + 0.03, a.t + 0.22))));
   return (
     <>
@@ -178,10 +182,10 @@ const Touch: React.FC<{ t: number }> = ({ t }) => {
 
 export const HubBoxHours: React.FC = () => {
   const t = useCurrentFrame() / 60;
-  const inn = p(t, 0, 1.15, OUT);
+  const inn = p(t, 0, 1.0, OUT);
   const op = p(t, 0, 0.35, Easing.linear);
   const sw = W * K, sh = H * K, B = 19, R = 78;
-  const ry = mix(-24, -15, inn) + 10 * p(t, 0.9, 8.4, Easing.bezier(0.35, 0, 0.5, 1));
+  const ry = mix(-24, -15, inn) + 10 * p(t, 0.8, 8.83, Easing.bezier(0.35, 0, 0.5, 1));
   return (
     <AbsoluteFill style={{ background: "#14122f", overflow: "hidden" }}>
       <Img src={staticFile("hours/bg.png")} style={{ position: "absolute", width: 1080, height: 1920 }} />

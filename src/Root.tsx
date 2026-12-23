@@ -87,7 +87,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="HubBoxHours"
         component={HubBoxHours}
-        durationInFrames={502}
+        durationInFrames={530}
         fps={60}
         width={1080}
         height={1920}
