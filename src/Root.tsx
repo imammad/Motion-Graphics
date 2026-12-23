@@ -2,6 +2,7 @@ import { Composition, Folder } from "remotion";
 import { CollectionVideo } from "./HubBoxCollection/CollectionVideo";
 import { ObsessivelyDesigned } from "./ObsessivelyDesigned/ObsessivelyDesigned";
 import { PickupPointMap } from "./PickupPointMap/PickupPointMap";
+import { HubBoxHours } from "./HubBoxHours/HubBoxHours";
 import { SmartFiltering } from "./SmartFiltering/SmartFiltering";
 import { JunoRoles } from "./JunoRoles/JunoRoles";
 import { JunoLean } from "./JunoLean/JunoLean";
@@ -79,6 +80,14 @@ export const RemotionRoot: React.FC = () => {
         id="JunoRoles"
         component={JunoRoles}
         durationInFrames={325}
+        fps={60}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="HubBoxHours"
+        component={HubBoxHours}
+        durationInFrames={502}
         fps={60}
         width={1080}
         height={1920}
