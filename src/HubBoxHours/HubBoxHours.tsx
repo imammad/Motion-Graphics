@@ -1,6 +1,6 @@
 /**
  * "Smart filtering", hours version. The HubBox Filters sheet is live vector UI in a 900-unit wide screen.
- *   0.15 title · 0.35 phone · 1.5 subline · 2.5 Staffed · 3.4 Custom on, days + times open in place
+ *   0.0 phone (no titles: space below is for captions) · 2.5 Staffed · 3.4 Custom on, days + times open in place
  *   4.7 Mo · 5.3 Thu, 12 -> 8 results · 6.3 tap "See 8 results" · hold
  * 1080x1920, 60 fps, 502 frames.
  */
@@ -8,8 +8,6 @@ import { loadFont } from "@remotion/fonts";
 import React from "react";
 import { AbsoluteFill, Easing, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 
-loadFont({ family: "Satoshi", url: staticFile("fonts/Satoshi-Bold.woff2"), weight: "700" });
-loadFont({ family: "Satoshi", url: staticFile("fonts/Satoshi-Medium.woff2"), weight: "500" });
 loadFont({ family: "InterV", url: staticFile("fonts/Inter.woff2"), weight: "100 900" });
 
 const BLUE = "#24579C";
@@ -180,20 +178,16 @@ const Touch: React.FC<{ t: number }> = ({ t }) => {
 
 export const HubBoxHours: React.FC = () => {
   const t = useCurrentFrame() / 60;
-  const title = p(t, 0.15, 0.75, OUT);
-  const sub = p(t, 1.5, 2.1, OUT);
-  const inn = p(t, 0.35, 1.5, OUT);
-  const op = p(t, 0.35, 0.7, Easing.linear);
+  const inn = p(t, 0, 1.15, OUT);
+  const op = p(t, 0, 0.35, Easing.linear);
   const sw = W * K, sh = H * K, B = 19, R = 78;
   const ry = mix(-24, -15, inn) + 10 * p(t, 0.9, 8.4, Easing.bezier(0.35, 0, 0.5, 1));
   return (
     <AbsoluteFill style={{ background: "#14122f", overflow: "hidden" }}>
       <Img src={staticFile("hours/bg.png")} style={{ position: "absolute", width: 1080, height: 1920 }} />
-      <div style={{ position: "absolute", top: 240, width: 1080, textAlign: "center", fontFamily: "Satoshi", fontWeight: 700, fontSize: 88, letterSpacing: -2, lineHeight: 1.2, color: "#fff", opacity: title, transform: `translateY(${(1 - title) * 24}px)`, filter: title < 0.995 ? `blur(${(1 - title) * 12}px)` : undefined }}>Smart filtering</div>
-      <div style={{ position: "absolute", top: 352, width: 1080, textAlign: "center", fontFamily: "Satoshi", fontWeight: 500, fontSize: 36, lineHeight: 1.3, color: "rgba(255,255,255,0.75)", opacity: sub, transform: `translateY(${(1 - sub) * 14}px)` }}>the right pickup point, first</div>
-      <div style={{ position: "absolute", left: 250, top: 1815, width: 580, height: 70, borderRadius: "50%", background: "radial-gradient(ellipse, rgba(0,0,0,.6), rgba(0,0,0,0) 70%)", filter: "blur(10px)", opacity: inn }} />
-      <AbsoluteFill style={{ perspective: 2400, perspectiveOrigin: "50% 58%" }}>
-        <div style={{ position: "absolute", left: 540 - sw / 2 - B, top: 462, width: sw + 2 * B, height: sh + 2 * B, opacity: op, transform: `translateY(${(1 - inn) * 460}px) rotateX(${mix(8, 2, inn)}deg) rotateY(${ry}deg)` }}>
+      <div style={{ position: "absolute", left: 250, top: 1642, width: 580, height: 70, borderRadius: "50%", background: "radial-gradient(ellipse, rgba(0,0,0,.6), rgba(0,0,0,0) 70%)", filter: "blur(10px)", opacity: inn }} />
+      <AbsoluteFill style={{ perspective: 2400, perspectiveOrigin: "50% 48.8%" }}>
+        <div style={{ position: "absolute", left: 540 - sw / 2 - B, top: 284, width: sw + 2 * B, height: sh + 2 * B, opacity: op, transform: `translateY(${(1 - inn) * 460}px) rotateX(${mix(8, 2, inn)}deg) rotateY(${ry}deg)` }}>
           <div style={{ position: "absolute", inset: 0, borderRadius: R + B, background: "linear-gradient(145deg, #2b1a2c, #120d18 40%, #0c0910)", boxShadow: "0 0 0 3px #EF3A6C, 0 0 34px rgba(239,41,106,.55), 0 50px 90px rgba(5,3,15,.5)" }} />
           <div style={{ position: "absolute", left: B, top: B, width: sw, height: sh, borderRadius: R, overflow: "hidden", background: "#fff" }}>
             <div style={{ width: W, height: H, transform: `scale(${K})`, transformOrigin: "0 0" }}><Screen t={t} /></div>
