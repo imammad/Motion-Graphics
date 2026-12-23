@@ -2,9 +2,9 @@
  * "Smart filtering — the right pickup point, first"
  * Rebuild of 03.mp4 with the real HubBox map (EC2N 4AY, Liverpool Street). As each filter switches on, a
  * dashed search radius tightens around the shopper and the list re-sorts; pin 1 ends as the best match.
- * Satoshi Bold headings, Commit Mono labels. Timing follows the original clip:
- *   0.25 headline · 0.45 card · 1.0 rows · 1.4/1.95/2.45/2.95 filters · 4.3 subline · 4.55 best match
- *   6.55 "Less drop-off" · 7.45 "More orders" · hold to 10.2
+ * Satoshi Bold headings, Commit Mono labels. Timing follows the VO:
+ *   0.0 "Smart filtering" · 0.95 distance · 1.85 hours · 2.5 carrier · 3.15 collection type
+ *   4.1 "the right pickup point" · 4.9 "surfaces first" · 6.22 "less drop-off" · 7.25 "more orders"
  */
 import { loadFont } from "@remotion/fonts";
 import React from "react";
@@ -54,19 +54,19 @@ const ROWS: Record<RowId, { title: string; meta: string; icon: string }> = {
 // list order after each filter switches on (Distance, Hours, Carrier, Type)
 const ORDERS: { t: number; order: RowId[] }[] = [
   { t: 0, order: ["corner", "post", "super", "parcel"] },
-  { t: 1.45, order: ["parcel", "post", "corner", "super"] },
-  { t: 2.0, order: ["parcel", "corner", "super", "post"] },
-  { t: 2.5, order: ["parcel", "super", "corner", "post"] },
+  { t: 1.0, order: ["parcel", "post", "corner", "super"] },
+  { t: 1.9, order: ["parcel", "corner", "super", "post"] },
+  { t: 2.55, order: ["parcel", "super", "corner", "post"] },
 ];
-const DIM_AT: Partial<Record<RowId, number>> = { post: 2.05, corner: 2.55, super: 3.05 };
+const DIM_AT: Partial<Record<RowId, number>> = { post: 1.95, corner: 2.6, super: 3.25 };
 const FILTERS = [
-  { label: "Distance", t: 1.4 },
-  { label: "Hours", t: 1.95 },
-  { label: "Carrier", t: 2.45 },
-  { label: "Type", t: 2.95 },
+  { label: "Distance", t: 0.95 },
+  { label: "Hours", t: 1.85 },
+  { label: "Carrier", t: 2.5 },
+  { label: "Type", t: 3.15 },
 ];
 // search radius around the shopper (map source px), tightening with each filter
-const RADIUS = { t: [1.4, 1.95, 2.45, 2.95, 3.5], r: [560, 400, 320, 260, 225] };
+const RADIUS = { t: [0.95, 1.85, 2.5, 3.15, 3.7], r: [560, 400, 320, 260, 225] };
 
 const Icon: React.FC<{ kind: string; c?: string }> = ({ kind, c = "#fff" }) => {
   const s = { fill: "none", stroke: c, strokeWidth: 2.2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -121,17 +121,17 @@ export const SmartFiltering: React.FC = () => {
   const f = useCurrentFrame();
   const t = f / 60;
 
-  const head = p(f, 0.25, 0.9);
-  const sub = p(f, 4.25, 4.85);
-  const card = p(f, 0.4, 1.1);
-  const mapQ = p(f, 0.6, 1.3);
-  const best = p(f, 4.5, 5.0);
-  const route = p(f, 4.6, 5.2, IO);
-  const headerSwap = p(f, 4.45, 4.75);
+  const head = p(f, 0, 0.6);
+  const sub = p(f, 4.1, 4.7);
+  const card = p(f, 0.05, 0.65);
+  const mapQ = p(f, 0.15, 0.75);
+  const best = p(f, 4.9, 5.4);
+  const route = p(f, 5.0, 5.6, IO);
+  const headerSwap = p(f, 4.85, 5.15);
 
   // radius (source px) and its sweep
   const R = interpolate(t, RADIUS.t, RADIUS.r, { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: IO });
-  const radiusOn = p(f, 1.35, 1.75);
+  const radiusOn = p(f, 0.9, 1.3);
 
   // row slot (fractional) over time
   const slotOf = (id: RowId) => {
@@ -214,7 +214,7 @@ export const SmartFiltering: React.FC = () => {
       {FILTERS.map((c, i) => {
         const w = (IW - 3 * 12) / 4;
         const on = p(f, c.t, c.t + 0.3, IO);
-        const inQ = p(f, 0.85 + i * 0.06, 1.4 + i * 0.06);
+        const inQ = p(f, 0.25 + i * 0.06, 0.75 + i * 0.06);
         return (
           <div
             key={c.label}
@@ -251,7 +251,7 @@ export const SmartFiltering: React.FC = () => {
       {(Object.keys(ROWS) as RowId[]).map((id, idx) => {
         const r = ROWS[id];
         const y = ROW_Y + slotOf(id) * PITCH;
-        const inQ = p(f, 1.0 + idx * 0.08, 1.55 + idx * 0.08);
+        const inQ = p(f, 0.35 + idx * 0.07, 0.85 + idx * 0.07);
         const dim = DIM_AT[id] !== undefined ? p(f, DIM_AT[id] as number, (DIM_AT[id] as number) + 0.4, IO) : 0;
         const b = id === "parcel" ? best : 0;
         return (
@@ -295,8 +295,8 @@ export const SmartFiltering: React.FC = () => {
         );
       })}
 
-      <Stat x={CARD.x} title="Less drop-off" sub="AT CHECKOUT" up={false} q={p(f, 6.5, 7.2)} />
-      <Stat x={CARD.x + CARD.w - 389} title="More orders" sub="COMPLETED" up q={p(f, 7.4, 8.1)} />
+      <Stat x={CARD.x} title="Less drop-off" sub="AT CHECKOUT" up={false} q={p(f, 6.22, 6.92)} />
+      <Stat x={CARD.x + CARD.w - 389} title="More orders" sub="COMPLETED" up q={p(f, 7.25, 7.95)} />
     </AbsoluteFill>
   );
 };
